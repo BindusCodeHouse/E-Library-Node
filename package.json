@@ -1,0 +1,33 @@
+{
+  "name": "e-library-node",
+  "version": "1.0.0",
+  "description": "This is an EBook Library Project",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon server.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BindusCodeHouse/E-Library-Node.git"
+  },
+  "keywords": [
+    "rest",
+    "api",
+    "express"
+  ],
+  "author": "Bindu Bhatia",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/BindusCodeHouse/E-Library-Node/issues"
+  },
+  "homepage": "https://github.com/BindusCodeHouse/E-Library-Node#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  }
+}
