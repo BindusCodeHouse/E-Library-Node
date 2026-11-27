@@ -22,10 +22,14 @@
   },
   "homepage": "https://github.com/BindusCodeHouse/E-Library-Node#readme",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
   },
   "overrides": {
     "minimatch": "^11.0.1"
