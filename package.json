@@ -24,6 +24,7 @@
   "homepage": "https://github.com/BindusCodeHouse/E-Library-Node#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/dotenv": "^6.1.1",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "eslint": "^10.15.0",
@@ -38,6 +39,7 @@
     "minimatch": "^11.0.1"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^5.3.0"
   }
 }
