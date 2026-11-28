@@ -1,8 +1,17 @@
 import express from "express";
-const app = express();
+import globalErrorHandler from "./middleware/globalErrHandler.js";
+import createHttpError from "http-errors";
+import userRoutes from "./user/userRoutes.js";
 
-app.get("/", (req, res) => {
-    res.json({ message: "Hello, World!" });
+const app = express();
+app.use(express.json()); // Middleware to parse JSON request bodies
+
+app.get("/", (req, res, next) => {
+    const error = createHttpError(500, "This is a test error");
+    next(error); // This will trigger the global error handler
 });
 
-export default app;
+app.use("/api/users",userRoutes);
+app.use(globalErrorHandler());
+
+export default app; 
