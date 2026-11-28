@@ -30,7 +30,7 @@ const createUser = async(req: Request, res: Response, _next: NextFunction) => {
         }
         const token = jwt.sign({ id: newUser._id }, config.JWT_SECRET as string, { expiresIn: "1h" });
 
-        // await newUser.save();
+        await newUser.save();
 
         res.status(201).json({ message: "User created successfully", token });
     } catch (error) {
@@ -39,4 +39,36 @@ const createUser = async(req: Request, res: Response, _next: NextFunction) => {
     }
 };
 
-export { createUser };
+const loginUser = async(req: Request, res: Response, _next: NextFunction) => {
+    try {
+        const { email, password } = req.body;
+        if(!email || !password) {
+            const error = createHttpError(400, "Email and password are required");
+            _next(error);
+            return;
+        }
+        const user = await userModel.findOne({ email });
+        if(!user) {
+            const error = createHttpError(404, "User not found");
+            _next(error);
+            return;
+        }
+        const isMatch = await bcrypt.compare(password, user.password);
+        if(!isMatch) {
+            const error = createHttpError(401, "Invalid credentials");
+            _next(error);
+            return;
+        }
+        // Token Generation
+        if (!config.JWT_SECRET) {
+            throw createHttpError(500, "JWT_SECRET is not configured");
+        }
+        const token = jwt.sign({ id: user._id }, config.JWT_SECRET as string, { expiresIn: "1h" });
+
+        res.status(200).json({ message: "Login successful", token });
+    } catch (error) {
+        _next(error); // Pass the error to the global error handler
+    }
+};
+
+export { createUser, loginUser };
