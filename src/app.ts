@@ -2,6 +2,7 @@ import express from "express";
 import globalErrorHandler from "./middleware/globalErrHandler.js";
 import createHttpError from "http-errors";
 import userRoutes from "./user/userRoutes.js";
+import bookRoutes from "./book/bookRoutes.js";
 
 const app = express();
 app.use(express.json()); // Middleware to parse JSON request bodies
@@ -12,6 +13,7 @@ app.get("/", (req, res, next) => {
 });
 
 app.use("/api/users",userRoutes);
+app.use("/api/books",bookRoutes);
 app.use(globalErrorHandler());
 
 export default app; 
