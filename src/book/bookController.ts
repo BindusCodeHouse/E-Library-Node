@@ -80,10 +80,6 @@ const updateBook = async (req: Request, res: Response, next: NextFunction) => {
     }
     const _req = req as AuthRequest;
 
-    console.log({
-        bookAuthorId: book.author.toString(),
-        requestUserId: _req.userId,
-    }); 
     if(book.author.toString() !== _req.userId){
         return next(createHttpError(403, 'Forbidden'));
     }
@@ -133,4 +129,67 @@ const updateBook = async (req: Request, res: Response, next: NextFunction) => {
     return res.status(200).json({message: 'Book updated successfully', book: updatedBook});
 }
 
-export { addBook, updateBook };
+const listBooks = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const books = await bookModels.find();
+        return res.status(200).json({books});
+    } catch (error) {
+        console.error('Error fetching books:', error);
+        return next(createHttpError(500, 'Internal Server Error'));
+    }
+}
+
+const singleBook = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { bookId } = req.params;
+        const book = await bookModels.findById(bookId);
+        if (!book) {
+            return next(createHttpError(404, 'Book not found'));
+        }
+        return res.status(200).json({book});
+    } catch (error) {
+        console.error('Error fetching book:', error);
+        return next(createHttpError(500, 'Internal Server Error'));
+    }
+}
+
+const deleteBook = async(req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { bookId } = req.params;
+        const book = await bookModels.findById(bookId);
+
+        console.log(book);
+
+        if (!book) {
+            return next(createHttpError(404, 'Book not found'));
+        }
+        const _req = req as AuthRequest;
+
+        if(book.author.toString() !== _req.userId){
+            return next(createHttpError(403, 'Forbidden'));
+        }
+
+        const coverImageSplit = book.coverImage.split('/');
+        const coverImagePublicId = coverImageSplit.at(-2) + '/' + coverImageSplit.at(-1)?.split('.').at(0); // Remove the file extension for Cloudinary public ID
+        console.log('Cover Image Public ID:', coverImagePublicId);
+        const bookFileSplit = book.file.split('/');
+        const bookFilePublicId = bookFileSplit.at(-2) + '/' + bookFileSplit.at(-1)?.split('.').at(0); // Remove the file extension for Cloudinary public ID
+        console.log('Book File Public ID:', bookFilePublicId);
+
+        try {
+            await cloudinary.uploader.destroy(coverImagePublicId);
+            await cloudinary.uploader.destroy(bookFilePublicId);
+        } catch (error) {
+            console.error('Error deleting files from Cloudinary:', error);
+            return next(createHttpError(500, 'Internal Server Error'));
+        }
+
+        await bookModels.findByIdAndDelete(bookId);
+        return res.status(200).json({message: 'Book deleted successfully'});
+    } catch (error) {
+        console.error('Error deleting book:', error);
+        return next(createHttpError(500, 'Internal Server Error'));
+    }
+}
+
+export { addBook, updateBook, listBooks, singleBook, deleteBook };

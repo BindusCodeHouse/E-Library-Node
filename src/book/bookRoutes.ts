@@ -1,5 +1,5 @@
 import express from "express";
-import { addBook, updateBook } from "./bookController.js";
+import { addBook, updateBook, listBooks, singleBook, deleteBook } from "./bookController.js";
 import multer from "multer";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,5 +24,11 @@ bookRoutes.patch("/:bookId", authenticate,
     {name: 'coverImage', maxCount: 1},
     {name: 'file', maxCount: 1},]),
     updateBook);
+
+bookRoutes.get("/", authenticate, listBooks);
+
+bookRoutes.get("/:bookId", authenticate, singleBook);
+
+bookRoutes.delete("/:bookId", authenticate, deleteBook);
 
 export default bookRoutes;
