@@ -3,8 +3,14 @@ import globalErrorHandler from "./middleware/globalErrHandler.js";
 import createHttpError from "http-errors";
 import userRoutes from "./user/userRoutes.js";
 import bookRoutes from "./book/bookRoutes.js";
+import cors from "cors";
+import { config } from "./config/config.js";
+
+const allowedOrigins = config.FRONTEND_ENV ? [config.FRONTEND_ENV] : [];
 
 const app = express();
+app.use(cors({origin: allowedOrigins})); 
+
 app.use(express.json()); // Middleware to parse JSON request bodies
 
 app.get("/", (req, res, next) => {
