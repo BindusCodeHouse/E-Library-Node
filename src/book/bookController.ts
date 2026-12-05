@@ -68,4 +68,69 @@ const addBook = async (req: Request, res: Response, next: NextFunction) => {
     
 };
 
-export { addBook };
+const updateBook = async (req: Request, res: Response, next: NextFunction) => {
+    const {title, description, genre} = req.body;
+    console.log(req.body);
+    const {bookId} = req.params;
+
+    const book = await bookModels.findById(bookId);
+
+    if(!book){
+        return next(createHttpError(404, 'Book not found'));
+    }
+    const _req = req as AuthRequest;
+
+    console.log({
+        bookAuthorId: book.author.toString(),
+        requestUserId: _req.userId,
+    }); 
+    if(book.author.toString() !== _req.userId){
+        return next(createHttpError(403, 'Forbidden'));
+    }
+
+    let completeCoverImage = "";
+    const files = req.files as {[fieldName:string]: Express.Multer.File[]};
+    if(files && files.coverImage){
+        const fileName = files.coverImage[0].filename;
+        const coverMimeType = files.coverImage[0].mimetype.split('/').at(-1);
+        const filePath = path.resolve(__dirname,'../../public/data/uploads', fileName); 
+        completeCoverImage = `${fileName}.${coverMimeType}`;
+        const uploadResult = await cloudinary.uploader.upload(filePath,{
+                filename_override:completeCoverImage,
+                folder:"book-covers",
+            }
+        )
+        completeCoverImage = uploadResult.secure_url;
+        await fs.promises.unlink(filePath);
+    }
+
+    let completeFileName = "";
+    if(files && files.file){
+        const bookFileName = files.file[0].filename;
+        const bookFilePath = path.resolve(__dirname,'../../public/data/uploads', bookFileName);
+        completeFileName = `${bookFileName}.pdf`;
+        const bookFileUploadResult = await cloudinary.uploader.upload(bookFilePath,{
+                filename_override:completeFileName,
+                folder:"book-pdfs",
+            }
+        )
+        completeFileName = bookFileUploadResult.secure_url;
+        await fs.promises.unlink(bookFilePath);
+    }
+
+    const updatedBook = await bookModels.findOneAndUpdate(
+        {_id: bookId},
+        {
+            title: title,
+            description: description,
+            genre: genre,
+            coverImage: completeCoverImage ? completeCoverImage : book.coverImage,
+            file: completeFileName ? completeFileName : book.file
+        },
+        {new: true}
+    );
+
+    return res.status(200).json({message: 'Book updated successfully', book: updatedBook});
+}
+
+export { addBook, updateBook };

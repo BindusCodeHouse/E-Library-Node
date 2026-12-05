@@ -1,5 +1,5 @@
 import express from "express";
-import { addBook } from "./bookController.js";
+import { addBook, updateBook } from "./bookController.js";
 import multer from "multer";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,5 +18,11 @@ bookRoutes.post("/addBook", authenticate,
     {name: 'coverImage', maxCount: 1},
     {name: 'file', maxCount: 1},]),
     addBook);
+
+bookRoutes.patch("/:bookId", authenticate,
+    upload.fields([
+    {name: 'coverImage', maxCount: 1},
+    {name: 'file', maxCount: 1},]),
+    updateBook);
 
 export default bookRoutes;
